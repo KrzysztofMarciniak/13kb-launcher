@@ -1,8 +1,5 @@
-sdk/
 out/
+sdk/
 *.apk
 *.apk.idsig
 *.keystore
-.gradle/
-build/
-local.properties
