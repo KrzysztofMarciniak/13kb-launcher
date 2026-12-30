@@ -1,45 +1,38 @@
-package com.kb13.launcher;
+package com.kb13.launcher;                    // required: app identity
 
-import android.app.ListActivity;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
-import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.ListView;
+import android.app.ListActivity;              // screen with a built-in list
+import android.content.Intent;                // find and open apps
+import android.content.pm.PackageManager;     // ask what's installed
+import android.content.pm.ResolveInfo;        // one app entry
+import android.view.View;                     // required by click signature
+import android.widget.ArrayAdapter;           // text to list rows
+import android.widget.ListView;               // required by click signature
+import java.util.List;                        // holds the apps
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+public class MainActivity extends ListActivity {   // no layout file needed
+    private List<ResolveInfo> apps;                // needed on click
 
-public class MainActivity extends ListActivity {
-    private List<ResolveInfo> apps;
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        PackageManager pm = getPackageManager();
-        apps = pm.queryIntentActivities(
+    @Override                                      // optional: typo check
+    protected void onResume() {                    // refreshes after installs
+        super.onResume();                          // required
+        PackageManager pm = getPackageManager();   // used three times
+        apps = pm.queryIntentActivities(           // launchable apps
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
-        apps.removeIf(a -> a.activityInfo.packageName.equals(getPackageName()));
-        Collections.sort(apps, new ResolveInfo.DisplayNameComparator(pm));
-
-        List<CharSequence> names = new ArrayList<>();
-        for (ResolveInfo app : apps) names.add(app.loadLabel(pm));
-        setListAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names));
+        apps.sort(new ResolveInfo.DisplayNameComparator(pm));   // A to Z
+        setListAdapter(new ArrayAdapter<>(this,    // show names
+                android.R.layout.simple_list_item_1,
+                apps.stream().map(a -> a.loadLabel(pm)).toArray(CharSequence[]::new)));  // replaces loop
     }
 
     @Override
-    protected void onListItemClick(ListView list, View view, int position, long id) {
-        ResolveInfo app = apps.get(position);
-        startActivity(new Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_LAUNCHER)
-                .setClassName(app.activityInfo.packageName, app.activityInfo.name)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    protected void onListItemClick(ListView list, View view, int position, long id) {  // tap
+        ResolveInfo app = apps.get(position);                   // tapped app
+        startActivity(new Intent(Intent.ACTION_MAIN)            // open it
+                .addCategory(Intent.CATEGORY_LAUNCHER)          // resumes like a normal launch
+                .setClassName(app.activityInfo.packageName, app.activityInfo.name)  // target
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));      // its own task
     }
 
     @Override
-    public void onBackPressed() {
-        // A home screen has nowhere to go back to.
-    }
+    public void onBackPressed() {}   // stops older Android closing home
 }
